@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ajaib — BBRI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  --white: #ffffff;
+  --bg: #f5f5f5;
+  --border: #e5e7eb;
+  --border-inner: #f0f0f0;
+  --text-1: #111827;
+  --text-2: #374151;
+  --text-3: #6b7280;
+  --text-4: #9ca3af;
+  --buy:  #22c55e;
+  --sell: #ef4444;
+  --accent: #2563eb;
+  --accent-bg: #eff6ff;
+  --hl-row: #eef4ff;
+  --hl-left: #2563eb;
+  --ai-bg: #f0f4ff;
+  --ai-border: #c7d2fe;
+  --ai-label: #4338ca;
+  --gold: #f59e0b;
+  --section-gap: 8px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #d1d5db;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 28px 0 64px;
+  min-height: 100vh;
+  gap: 20px;
+}
+
+/* ─── PHONE SHELL ─── */
+.phone {
+  width: 390px;
+  height: 844px;
+  background: var(--white);
+  border-radius: 48px;
+  border: 2px solid rgba(0,0,0,0.15);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 8px rgba(255,255,255,0.5),
+    0 32px 80px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ─── STATUS BAR ─── */
+.sbar {
+  background: var(--white);
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+.sbar-r { display: flex; align-items: center; gap: 6px; }
+.sbar-r svg { width:15px; height:15px; }
+
+/* ─── TOP NAV ─── */
+.topnav {
+  background: var(--white);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 2px 12px 10px;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.back { font-size: 22px; color: var(--text-2); cursor: pointer; line-height: 1; padding: 4px 2px; flex-shrink: 0; }
+.nav-info { flex: 1; min-width: 0; }
+.nav-r1 { display: flex; align-items: center; gap: 5px; margin-bottom: 1px; flex-wrap: nowrap; }
+.ticker { font-size: 18px; font-weight: 700; color: var(--text-1); }
+.bdg {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 5px; border-radius: 4px;
+  font-size: 10px; font-weight: 700;
+  white-space: nowrap;
+}
+.bdg-dt { background: #fef3c7; color: #b45309; }
+.bdg-tl { background: #dbeafe; color: #1d4ed8; }
+.bdg-mt { background: #f3f4f6; color: #374151; }
+.nav-r2 { display: flex; align-items: baseline; gap: 6px; }
+.nav-price { font-size: 15px; font-weight: 600; color: var(--text-1); }
+.nav-chg { font-size: 12px; font-weight: 600; color: var(--buy); }
+.nav-icons { display: flex; gap: 14px; align-items: center; flex-shrink: 0; }
+.nav-ico { font-size: 17px; cursor: pointer; color: var(--text-3); }
+.nav-ico.star { color: var(--gold); }
+
+/* ─── SCROLL WRAPPER ─── */
+/* Chart + Tabs + Content all scroll together. Only bottom bar is fixed. */
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--white);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ─── CHART SECTION ─── */
+.chart-section {
+  background: var(--white);
+  border-bottom: var(--section-gap) solid var(--bg);
+}
+
+.tf-bar {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px 6px;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border-inner);
+}
+.tf-bar::-webkit-scrollbar { display: none; }
+.tf {
+  padding: 4px 11px;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-3);
+  cursor: pointer;
+  border-radius: 6px;
+  flex-shrink: 0;
+  transition: all 0.12s;
+}
+.tf.on { background: var(--accent); color: #fff; font-weight: 600; }
+.tf-divider { width: 1px; height: 16px; background: var(--border); margin: 0 6px; flex-shrink: 0; }
+.tf-icon-btn {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px; color: var(--text-3);
+  cursor: pointer; flex-shrink: 0;
+  transition: all 0.12s;
+}
+.tf-icon-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+.ma-row {
+  display: flex; gap: 12px;
+  padding: 5px 12px;
+  font-size: 10px; font-weight: 600;
+}
+
+.chart-area {
+  position: relative;
+  height: 175px;
+  padding-right: 44px;
+}
+.chart-area canvas { display: block; width: 100%; height: 100%; }
+.price-axis {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 44px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 4px 3px;
+  pointer-events: none;
+}
+.pa { font-size: 9px; font-weight: 500; color: var(--text-4); text-align: right; }
+.pa.live { background: var(--buy); color: #fff; padding: 1px 3px; border-radius: 3px; }
+
+.time-row {
+  display: flex; justify-content: space-between;
+  padding: 2px 48px 2px 8px;
+  font-size: 9.5px; color: var(--text-4);
+}
+
+.vol-area {
+  position: relative;
+  height: 40px;
+  padding-right: 44px;
+  border-top: 1px solid var(--border-inner);
+  background: var(--white);
+}
+.vol-area canvas { display: block; width: 100%; height: 100%; }
+.vol-axis {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 44px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 3px 3px;
+  pointer-events: none;
+}
+.va { font-size: 8.5px; color: var(--text-4); text-align: right; }
+.va.live { background: var(--accent); color: #fff; padding: 1px 3px; border-radius: 3px; }
+
+.ind-bar {
+  display: flex; gap: 6px;
+  padding: 7px 12px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 1px solid var(--border-inner);
+}
+.ind-bar::-webkit-scrollbar { display: none; }
+.ind {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  cursor: pointer;
+  white-space: nowrap; flex-shrink: 0;
+  transition: all 0.12s;
+}
+.ind.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+
+/* ─── TAB BAR ─── */
+.tabbar {
+  background: var(--white);
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabbar::-webkit-scrollbar { display: none; }
+.tab {
+  white-space: nowrap;
+  padding: 11px 15px;
+  font-size: 13px; font-weight: 500;
+  color: var(--text-4);
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.tab.on { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.reddot {
+  display: inline-block; width: 5px; height: 5px;
+  background: #ef4444; border-radius: 50%;
+  margin-left: 2px; vertical-align: super;
+}
+
+/* ─── SECTION DIVIDER (big gap between major sections) ─── */
+.sec-gap { height: var(--section-gap); background: var(--bg); }
+
+/* ─── SECTION HEADER ROW ─── */
+/* Used for "Running Trade" header and "Order Book" header lines */
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 0;
+  background: var(--white);
+}
+.sec-title { font-size: 14px; font-weight: 700; color: var(--text-1); }
+.sec-link { font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer; }
+
+/* ─── BROKER SUMMARY ─── */
+.bs-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px 6px;
+  background: var(--white);
+}
+.bs-update { font-size: 11px; color: var(--text-4); }
+
+.seg-row {
+  display: flex;
+  gap: 6px;
+  padding: 6px 16px 8px;
+  background: var(--white);
+}
+.seg {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px; font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  transition: all 0.12s;
+}
+.seg.on { background: var(--accent-bg); border-color: #bfdbfe; color: var(--accent); font-weight: 600; }
+.segdot { width: 7px; height: 7px; border-radius: 50%; }
+
+.net-block {
+  padding: 0 16px 10px;
+  background: var(--white);
+}
+.net-lbl { font-size: 11px; color: var(--text-4); margin-bottom: 2px; }
+.net-val { font-size: 16px; font-weight: 700; color: var(--text-1); margin-bottom: 6px; }
+.flowbar { display: flex; height: 6px; border-radius: 4px; overflow: hidden; gap: 2px; }
+.fb { background: var(--buy); border-radius: 4px 0 0 4px; }
+.fs { background: var(--sell); border-radius: 0 4px 4px 0; flex: 1; }
+.flow-nums {
+  display: flex; justify-content: space-between;
+  margin-top: 4px; font-size: 11.5px; font-weight: 500;
+}
+.fn-b { color: var(--buy); }
+.fn-s { color: var(--sell); }
+
+/* Broker table — flat, no card wrapper */
+.btable { width: 100%; border-collapse: collapse; background: var(--white); }
+.btable thead tr {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: #fafafa;
+}
+.btable th {
+  padding: 6px 10px;
+  font-size: 11px; font-weight: 600;
+  color: var(--text-4); text-align: right;
+}
+.btable th:first-child { text-align: left; padding-left: 16px; }
+.btable th.bh { color: var(--buy); }
+.btable th.sh { color: var(--sell); }
+.brow {
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-inner);
+  transition: background 0.1s;
+  background: var(--white);
+}
+.brow:hover { background: #fafafa; }
+.brow.hl {
+  background: var(--hl-row);
+  border-left: 3px solid var(--hl-left);
+}
+.brow td {
+  padding: 8px 10px;
+  font-size: 12.5px; text-align: right;
+  color: var(--text-1);
+}
+.brow td:first-child { text-align: left; padding-left: 16px; font-weight: 600; }
+.bc { color: var(--buy) !important; }
+.sc { color: var(--sell) !important; }
+
+.see-all {
+  text-align: center;
+  padding: 10px 0;
+  font-size: 13px; font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  border-top: 1px solid var(--border);
+  background: var(--white);
+}
+
+/* ─── AI INSIGHT — floating overlay above botbar ─── */
+#aiWrap {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 76px; /* matches botbar height: 10px top pad + ~13px button + 20px bottom pad + 1px border ≈ 76px */
+  z-index: 20;
+  padding: 0 12px 8px;
+  pointer-events: none;
+}
+#aiWrap.visible { pointer-events: auto; }
+.ai-wrap {
+  background: var(--ai-bg);
+  border: 1px solid var(--ai-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 -2px 16px rgba(0,0,0,0.10), 0 4px 12px rgba(99,102,241,0.10);
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.ai-hd { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.ai-lbl { font-size: 10px; font-weight: 700; color: var(--ai-label); letter-spacing: 0.7px; text-transform: uppercase; }
+.ai-x { margin-left: auto; color: var(--text-4); font-size: 14px; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+.ai-x:hover { background: #dde5ff; }
+.ai-body { font-size: 12.5px; color: #374151; line-height: 1.6; }
+.ai-body .bn { color: var(--ai-label); font-weight: 700; }
+.skel-wrap { display: flex; flex-direction: column; gap: 7px; }
+.skel {
+  height: 11px; border-radius: 4px;
+  background: linear-gradient(90deg,#dde5ff 25%,#eef2ff 50%,#dde5ff 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.skel:nth-child(1){width:88%}.skel:nth-child(2){width:72%}.skel:nth-child(3){width:55%}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ─── AWARENESS TIP ─── */
+.tip-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 12px 6px;
+  padding: 9px 12px 9px 14px;
+  background: #e8f0fe;
+  border: 1px solid #c5d8fc;
+  border-radius: 8px;
+  animation: fadeIn 0.25s ease;
+}
+.tip-txt { font-size: 12px; color: #1e40af; flex: 1; font-weight: 500; }
+.tip-x { color: #3b82f6; font-size: 15px; cursor: pointer; flex-shrink: 0; padding: 2px 4px; font-weight: 600; }
+
+/* ─── RUNNING TRADE ─── */
+.rt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 16px 4px;
+  background: var(--white);
+}
+.rt-left .sec-title { margin-bottom: 1px; }
+.rt-date { font-size: 11px; color: var(--text-4); }
+.rt-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.live-bdg {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px;
+  background: #dcfce7; border: 1px solid #86efac;
+  border-radius: 20px;
+  font-size: 10px; font-weight: 700; color: #15803d;
+}
+.live-dot { width: 5px; height: 5px; border-radius: 50%; background: #16a34a; animation: pulse 1.5s ease infinite; }
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.6)}}
+.pause-bdg {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px;
+  background: #fef9c3; border: 1px solid #fde047;
+  border-radius: 20px;
+  font-size: 10px; font-weight: 700; color: #a16207;
+}
+.rt-ts { font-size: 10px; color: var(--text-4); }
+
+.rt-filters {
+  display: flex; gap: 6px;
+  padding: 6px 16px 8px;
+  background: var(--white);
+}
+
+.rttable { width: 100%; border-collapse: collapse; background: var(--white); }
+.rttable thead tr {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: #fafafa;
+}
+.rttable th {
+  padding: 6px 10px;
+  font-size: 11px; font-weight: 600;
+  color: var(--text-4); text-align: right;
+}
+.rttable th:first-child { text-align: left; padding-left: 16px; }
+.rttable th:last-child { padding-right: 16px; }
+.rtrow {
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-inner);
+  transition: background 0.1s;
+  background: var(--white);
+}
+.rtrow:hover { background: #fafafa; }
+.rtrow.hl { background: var(--hl-row); border-left: 3px solid var(--hl-left); }
+.rtrow td {
+  padding: 8px 10px;
+  font-size: 12px; text-align: right;
+  color: var(--text-1);
+}
+.rtrow td:first-child { text-align: left; padding-left: 16px; color: var(--text-3); font-size: 11.5px; }
+.rtrow td:last-child { padding-right: 16px; }
+
+/* ─── ORDER BOOK ─── */
+.ob-wrap { background: var(--white); }
+.ob-stats {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  padding: 10px 16px 10px;
+  row-gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.obs { display: flex; flex-direction: column; gap: 1px; }
+.obs-l { font-size: 11px; color: var(--text-4); }
+.obs-v { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.obs-v.hi { color: var(--buy); }
+.obs-v.lo { color: var(--sell); }
+
+.ob-thead {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+  padding: 6px 16px;
+  background: #fafafa;
+  border-bottom: 1px solid var(--border);
+}
+.ob-th { font-size: 11px; font-weight: 600; color: var(--text-4); text-align: right; }
+.ob-th:first-child { text-align: left; }
+.ob-th.bh { color: var(--buy); }
+.ob-th.sh { color: var(--sell); }
+
+.ob-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--border-inner);
+  position: relative;
+  background: var(--white);
+}
+.ob-row::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: var(--bd, 0%);
+  background: rgba(34,197,94,0.07); pointer-events: none;
+}
+.ob-row::after {
+  content: ''; position: absolute;
+  right: 0; top: 0; bottom: 0; width: var(--ad, 0%);
+  background: rgba(239,68,68,0.07); pointer-events: none;
+}
+.obc { font-size: 12.5px; text-align: right; color: var(--text-1); }
+.obc:first-child { text-align: left; }
+.obc.bv { color: var(--buy); font-weight: 500; }
+.obc.sv { color: var(--sell); font-weight: 500; }
+
+.ob-total {
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 13px; font-weight: 600;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+
+/* spacer at the bottom of scroll */
+.scroll-end { height: 16px; background: var(--bg); }
+
+/* ─── BOTTOM BAR ─── */
+.botbar {
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding: 10px 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.bot-act {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10px; font-weight: 500; color: var(--text-3);
+  cursor: pointer; min-width: 44px;
+}
+.bot-act span:first-child { font-size: 20px; }
+.beli {
+  flex: 1; padding: 13px;
+  background: var(--accent);
+  border: none; border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px; font-weight: 700;
+  color: #fff; cursor: pointer;
+  transition: opacity 0.12s;
+}
+.beli:active { opacity: 0.88; }
+
+/* ─── DEMO PANEL ─── */
+.demo {
+  width: 390px;
+  background: #fff;
+  border: 1px solid #e0e7ff;
+  border-radius: 12px;
+  padding: 14px;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+.demo-ttl { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.1px; margin-bottom: 10px; font-family: 'Inter', sans-serif; }
+.demo-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.dbtn {
+  padding: 6px 11px;
+  background: #f9fafb; border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11.5px; font-weight: 500; color: #374151;
+  cursor: pointer; transition: all 0.12s;
+}
+.dbtn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── RT new row flash ─── */
+@keyframes rowFlash {
+  0%   { background: #dbeafe; }
+  100% { background: transparent; }
+}
+.rt-new { animation: rowFlash 0.6s ease forwards; }
+
+/* ─── FOREIGN-DOMESTIC ACTIVITY ─── */
+.fdom-wrap { background: var(--white); }
+.fdom-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  padding: 4px 16px 14px;
+  gap: 0;
+}
+.fdom-cell { display: flex; flex-direction: column; gap: 3px; }
+.fdom-lbl { font-size: 11px; color: var(--text-4); }
+.fdom-val { font-size: 15px; font-weight: 700; }
+.fdom-val.buy { color: var(--buy); }
+.fdom-val.sell { color: var(--sell); }
+
+/* ─── TRADE BOOK ─── */
+.tradebook-wrap { background: var(--white); }
+.tb-tabs {
+  display: flex; gap: 0;
+  padding: 0 16px 12px;
+}
+.tb-tab {
+  padding: 5px 16px;
+  font-size: 13px; font-weight: 500;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.tb-tab:first-child { border-radius: 6px 0 0 6px; }
+.tb-tab:last-child { border-radius: 0 6px 6px 0; }
+.tb-tab.on {
+  background: var(--white);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+  z-index: 1;
+}
+.tb-chart-wrap {
+  position: relative;
+  height: 140px;
+  padding: 0 56px 0 16px;
+  border-top: 1px solid var(--border-inner);
+}
+.tb-chart-wrap canvas { display: block; width: 100%; height: 100%; }
+.tb-y-axis {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 56px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 4px 4px;
+  pointer-events: none;
+}
+.tb-ya { font-size: 9px; color: var(--text-4); text-align: right; }
+.tb-x-axis {
+  display: flex; justify-content: space-between;
+  padding: 3px 60px 6px 16px;
+  font-size: 9.5px; color: var(--text-4);
+}
+.tb-legend {
+  display: flex; justify-content: center; gap: 16px;
+  padding: 4px 0 12px;
+  font-size: 12px; color: var(--text-3);
+}
+.tb-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+/* ─── XTRA DAY TRADING ─── */
+.xtra-wrap { background: var(--white); }
+.xtra-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  padding: 0 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0 12px 4px;
+  background: #fafafa;
+}
+.xtra-cell {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--border);
+}
+.xtra-cell:last-child { border-right: none; }
+.xtra-lbl { font-size: 10px; color: var(--text-4); line-height: 1.3; }
+.xtra-val { font-size: 13px; font-weight: 700; color: var(--text-1); }
+</style>
+</head>
+<body>
+
+<!-- ══════════ PHONE ══════════ -->
+<div class="phone">
+
+  <!-- STATUS BAR -->
+  <div class="sbar">
+    <span>11:13</span>
+    <div class="sbar-r">
+      <!-- signal bars -->
+      <svg viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="9" width="3" height="5" rx="1" fill="#111827"/>
+        <rect x="4.5" y="6" width="3" height="8" rx="1" fill="#111827"/>
+        <rect x="9" y="3" width="3" height="11" rx="1" fill="#111827"/>
+        <rect x="13.5" y="0" width="3" height="14" rx="1" fill="#111827"/>
+      </svg>
+      <!-- wifi -->
+      <svg viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 4.5C4.5 1.5 10 0 10 0s5.5 1.5 9 4.5" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M3.5 7.5C5.8 5.5 10 4.5 10 4.5s4.2 1 6.5 3" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M6.5 10.5C7.8 9.2 10 8.5 10 8.5s2.2.7 3.5 2" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="10" cy="13" r="1" fill="#111827"/>
+      </svg>
+      <!-- battery -->
+      <svg viewBox="0 0 22 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0.5" y="0.5" width="17" height="11" rx="2" stroke="#111827" stroke-width="1.2"/>
+        <rect x="2" y="2" width="8" height="8" rx="1" fill="#111827"/>
+        <path d="M18.5 4v4" stroke="#111827" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- TOP NAV -->
+  <div class="topnav">
+    <div class="back">‹</div>
+    <div class="nav-info">
+      <div class="nav-r1">
+        <span class="ticker">BBRI</span>
+        <span class="bdg bdg-dt">⚡ DT 25x</span>
+        <span class="bdg bdg-tl">⚡ TL</span>
+        <span class="bdg bdg-mt">⚡ MT</span>
+      </div>
+      <div class="nav-r2">
+        <span class="nav-price">3.350</span>
+        <span class="nav-chg">▲ 120 (+3,72%)</span>
+      </div>
+    </div>
+    <div class="nav-icons">
+      <span class="nav-ico">🔍</span>
+      <span class="nav-ico">↗</span>
+      <span class="nav-ico star">★</span>
+    </div>
+  </div>
+
+  <!-- ════ SCROLLABLE CONTENT ════ -->
+  <div class="scroll" id="mainScroll">
+
+    <!-- ── CHART ── -->
+    <div class="chart-section">
+
+      <!-- Timeframe + view controls -->
+      <div class="tf-bar">
+        <div class="tf">5m</div>
+        <div class="tf">10m</div>
+        <div class="tf">1h</div>
+        <div class="tf on">1D</div>
+        <div class="tf">1W</div>
+        <div class="tf-divider"></div>
+        <div class="tf-icon-btn on">📊</div>
+        <div class="tf-icon-btn" style="margin-left:4px">〜</div>
+        <div class="tf-icon-btn" style="margin-left:4px">⛶</div>
+      </div>
+
+      <!-- MA labels -->
+      <div class="ma-row">
+        <span style="color:#f59e0b">MA(10): <b>3.412</b></span>
+        <span style="color:#8b5cf6">MA(30): <b>3.524</b></span>
+        <span style="color:#3b82f6">MA(90): <b>3.690</b></span>
+      </div>
+
+      <!-- Candlestick canvas -->
+      <div class="chart-area">
+        <canvas id="cc"></canvas>
+        <div class="price-axis">
+          <div class="pa">4.000</div>
+          <div class="pa" style="color:#8b5cf6">3.738</div>
+          <div class="pa" style="color:#f59e0b">3.606</div>
+          <div class="pa">3.500</div>
+          <div class="pa">3.370</div>
+          <div class="pa live">3.350</div>
+          <div class="pa">3.250</div>
+        </div>
+      </div>
+
+      <!-- Time axis -->
+      <div class="time-row">
+        <span>Feb</span><span>Mar</span><span>Apr</span><span>22</span>
+      </div>
+
+      <!-- Volume -->
+      <div class="vol-area">
+        <canvas id="vc"></canvas>
+        <div class="vol-axis">
+          <div class="va">800M</div>
+          <div class="va">400M</div>
+          <div class="va live">215M</div>
+        </div>
+      </div>
+
+      <!-- Indicators -->
+      <div class="ind-bar">
+        <div class="ind on">MA</div>
+        <div class="ind">EMA</div>
+        <div class="ind">BOLL</div>
+        <div class="ind on">VOL</div>
+        <div class="ind">RSI</div>
+        <div class="ind">MACD</div>
+        <div class="ind">KDJ</div>
+      </div>
+    </div>
+    <!-- /chart-section -->
+
+    <!-- ── TAB BAR ── -->
+    <div class="tabbar">
+      <div class="tab on">Ringkasan</div>
+      <div class="tab">Informasi Broker</div>
+      <div class="tab">Insider</div>
+      <div class="tab">Feed<span class="reddot"></span></div>
+      <div class="tab">Berita</div>
+    </div>
+
+    <!-- ════ RINGKASAN CONTENT ════ -->
+
+    <!-- Awareness tip -->
+    <div class="tip-bar" id="tipEl">
+      <span style="font-size:14px;flex-shrink:0">💡</span>
+      <span class="tip-txt">Tap kode broker untuk melihat aktivitasnya.</span>
+      <span class="tip-x" id="tipX">✕</span>
+    </div>
+
+    <!-- ── BROKER SUMMARY ── -->
+    <div class="sec-head" style="padding-bottom:4px">
+      <span class="sec-title">Broker Summary</span>
+      <span class="bs-update" id="bsTs" style="font-size:11px;color:var(--text-4)">Last update 13:30</span>
+    </div>
+
+    <div class="seg-row">
+      <div class="seg on">Semua</div>
+      <div class="seg"><span class="segdot" style="background:#f59e0b"></span>Foreign</div>
+      <div class="seg"><span class="segdot" style="background:#8b5cf6"></span>Local</div>
+    </div>
+
+    <div class="net-block">
+      <div class="net-lbl">Net</div>
+      <div class="net-val">1,6B</div>
+      <div class="flowbar">
+        <div class="fb" style="width:62%"></div>
+        <div class="fs"></div>
+      </div>
+      <div class="flow-nums">
+        <span class="fn-b">Beli 4,2B (62%)</span>
+        <span class="fn-s">Jual 2,6B (38%)</span>
+      </div>
+    </div>
+
+    <table class="btable">
+      <thead>
+        <tr>
+          <th style="color:#f59e0b;font-weight:700">B</th>
+          <th style="color:#f59e0b;font-weight:700">Val (M) ↓</th>
+          <th style="color:#f59e0b;font-weight:700">Lot</th>
+          <th style="color:#8b5cf6;font-weight:700">S</th>
+          <th style="color:#8b5cf6;font-weight:700">Val (M)</th>
+          <th style="color:#8b5cf6;font-weight:700">Lot</th>
+        </tr>
+      </thead>
+      <tbody id="bsBody"></tbody>
+    </table>
+    <div class="see-all">Lihat semua</div>
+
+    <!-- gap -->
+    <div class="sec-gap"></div>
+
+    <!-- RT awareness tip — above section title -->
+    <div class="tip-bar" id="rtTipEl" style="margin-top:10px;margin-bottom:0">
+      <span style="font-size:14px;flex-shrink:0">💡</span>
+      <span class="tip-txt">Tap kode broker untuk melihat aktivitasnya.</span>
+      <span class="tip-x" id="rtTipX">✕</span>
+    </div>
+
+    <!-- ── RUNNING TRADE ── -->
+    <div class="rt-head">
+      <div class="rt-left">
+        <div class="sec-title">Running Trade</div>
+        <div class="rt-date">24 March 26</div>
+      </div>
+      <div class="rt-right">
+        <div id="liveEl" class="live-bdg"><span class="live-dot"></span>Live</div>
+        <div class="rt-ts" id="rtTs">Last update 11:13:33</div>
+      </div>
+    </div>
+
+    <div class="rt-filters">
+      <div class="seg on">Semua</div>
+      <div class="seg">≥ 50 Lot</div>
+      <div class="seg">≥ 100 Lot</div>
+    </div>
+
+    <table class="rttable">
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Harga (Rp)</th>
+          <th>Aksi</th>
+          <th>Lot</th>
+          <th>Buyer</th>
+          <th>Seller</th>
+        </tr>
+      </thead>
+      <tbody id="rtBody"></tbody>
+    </table>
+    <div class="see-all">Lihat Semua</div>
+
+    <!-- gap -->
+    <div class="sec-gap"></div>
+
+    <!-- ── ORDER BOOK ── -->
+    <div class="ob-wrap">
+      <div class="sec-head" style="padding-bottom:8px">
+        <span class="sec-title">Order Book</span>
+      </div>
+      <div class="ob-stats">
+        <div class="obs"><span class="obs-l">Open</span><span class="obs-v">3.280</span></div>
+        <div class="obs"><span class="obs-l">Prev</span><span class="obs-v">3.230</span></div>
+        <div class="obs"><span class="obs-l">Lot</span><span class="obs-v">215.591</span></div>
+        <div class="obs"><span class="obs-l">High</span><span class="obs-v hi">3.360</span></div>
+        <div class="obs"><span class="obs-l">ARA</span><span class="obs-v">3.550</span></div>
+        <div class="obs"><span class="obs-l">Val</span><span class="obs-v">718B</span></div>
+        <div class="obs"><span class="obs-l">Low</span><span class="obs-v lo">3.270</span></div>
+        <div class="obs"><span class="obs-l">ARB</span><span class="obs-v">2.910</span></div>
+        <div class="obs"><span class="obs-l">Avg</span><span class="obs-v">3.330</span></div>
+      </div>
+      <div class="ob-thead">
+        <div class="ob-th bh">Freq</div>
+        <div class="ob-th bh">Lot</div>
+        <div class="ob-th bh">Bid</div>
+        <div class="ob-th sh">Ask</div>
+        <div class="ob-th sh">Lot</div>
+        <div class="ob-th sh">Freq</div>
+      </div>
+      <div id="obRows"></div>
+      <div class="ob-total">Total</div>
+    </div>
+
+    <!-- gap -->
+    <div class="sec-gap"></div>
+
+    <!-- ── FOREIGN-DOMESTIC ACTIVITY ── -->
+    <div class="fdom-wrap">
+      <div class="sec-head" style="padding-bottom:8px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="sec-title">Foreign-Domestic Activity</span>
+          <span style="font-size:13px;color:var(--text-4);cursor:pointer">ⓘ</span>
+        </div>
+        <span class="sec-link">Lihat Detail</span>
+      </div>
+      <div class="fdom-row">
+        <div class="fdom-cell">
+          <div class="fdom-lbl">F Buy</div>
+          <div class="fdom-val buy">292 B</div>
+        </div>
+        <div class="fdom-cell">
+          <div class="fdom-lbl">F Sell</div>
+          <div class="fdom-val sell">656 B</div>
+        </div>
+        <div class="fdom-cell">
+          <div class="fdom-lbl">Net Foreign Transaction</div>
+          <div class="fdom-val sell">-364 B</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- gap -->
+    <div class="sec-gap"></div>
+
+    <!-- ── TRADE BOOK ── -->
+    <div class="tradebook-wrap">
+      <div class="sec-head" style="padding-bottom:10px">
+        <span class="sec-title">Trade Book</span>
+      </div>
+      <div class="tb-tabs">
+        <div class="tb-tab on">Chart</div>
+        <div class="tb-tab">Price</div>
+        <div class="tb-tab">Time</div>
+      </div>
+      <div class="tb-chart-wrap">
+        <canvas id="tbCanvas"></canvas>
+        <div class="tb-y-axis">
+          <div class="tb-ya">1.523.162</div>
+          <div class="tb-ya">761.581</div>
+          <div class="tb-ya">0</div>
+        </div>
+      </div>
+      <div class="tb-x-axis">
+        <span>08:58</span><span>09:43</span><span>10:28</span><span>11:12</span>
+      </div>
+      <div class="tb-legend">
+        <span><span class="tb-dot" style="background:#22c55e"></span>Buy</span>
+        <span><span class="tb-dot" style="background:#ef4444"></span>Sell</span>
+      </div>
+    </div>
+
+    <!-- gap -->
+    <div class="sec-gap"></div>
+
+    <!-- ── XTRA DAY TRADING ── -->
+    <div class="xtra-wrap">
+      <div class="sec-head" style="padding-bottom:10px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="background:#1d1d1d;color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:3px;letter-spacing:0.5px">XTRA</span>
+          <span class="sec-title">Day Trading</span>
+          <span style="background:#fef3c7;color:#b45309;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px">⚡ 25x</span>
+        </div>
+      </div>
+      <div class="xtra-grid">
+        <div class="xtra-cell">
+          <div class="xtra-lbl">Target ROE 30%</div>
+          <div class="xtra-val">Rp3.400</div>
+        </div>
+        <div class="xtra-cell">
+          <div class="xtra-lbl">Jika Harga naik 2.4%</div>
+          <div class="xtra-val">≈ROE +60%</div>
+        </div>
+        <div class="xtra-cell">
+          <div class="xtra-lbl">Volatilitas Harian</div>
+          <div class="xtra-val" style="display:flex;align-items:center;gap:4px">Rendah <span style="font-size:12px;color:var(--text-4)">ⓘ</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-end"></div>
+  </div><!-- /scroll -->
+
+  <!-- AI INSIGHT — floating overlay, pinned above botbar -->
+  <div id="aiWrap" style="display:none">
+    <div class="ai-wrap">
+      <div class="ai-hd">
+        <span style="font-size:13px">✦</span>
+        <span class="ai-lbl">AI Insight</span>
+        <span class="ai-x" id="aiX">✕</span>
+      </div>
+      <div id="aiContent">
+        <div class="skel-wrap"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM BAR — sticky -->
+  <div class="botbar">
+    <div class="bot-act"><span>🔔</span><span>Alert</span></div>
+    <div class="bot-act"><span>⚡</span><span>Fast Trade</span></div>
+    <button class="beli">Beli</button>
+  </div>
+
+</div><!-- /phone -->
+
+<!-- DEMO PANEL -->
+<div class="demo">
+  <div class="demo-ttl">🎮 Interaction Demo</div>
+  <div class="demo-btns">
+    <button class="dbtn" onclick="demo('default')">Default View</button>
+    <button class="dbtn" onclick="demo('tap-zp')">Tap ZP (BrokSum)</button>
+    <button class="dbtn" onclick="demo('tap-nl')">Tap NL (switch)</button>
+    <button class="dbtn" onclick="demo('tap-rt')">Tap RT row → Pause</button>
+    <button class="dbtn" onclick="demo('clear')">Clear</button>
+    <button class="dbtn" onclick="demo('ai-down')">AI Unavailable</button>
+    <button class="dbtn" onclick="demo('no-rt')">Broker w/o RT</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───
+const BROKERS = [
+  { b:'ZP', bv:1840, bl:2180, s:'CC', sv:980,  sl:1160, ai:`<span class="bn">ZP</span> was the largest buyer yesterday (2,180 lot). Continuing to accumulate today across 3,725–3,775. Pattern consistent.` },
+  { b:'NL', bv:890,  bl:1050, s:'YP', sv:620,  sl:730,  ai:`<span class="bn">NL</span> held 1,050 lot yesterday. Today showing mixed signals — buying at 3,775, selling at 3,750. No clear conviction.` },
+  { b:'SQ', bv:640,  bl:760,  s:'PD', sv:440,  sl:520,  ai:`<span class="bn">SQ</span> consistent on buy side — 760 lot today, similar to yesterday. No aggressive sell pressure.` },
+  { b:'AG', bv:510,  bl:600,  s:'AK', sv:380,  sl:450,  ai:`<span class="bn">AG</span> held 510 lot yesterday. Today minimal — 1 transaction at 3,750. Not a dominant mover.` },
+  { b:'XC', bv:320,  bl:380,  s:'TP', sv:180,  sl:210,  ai:`<span class="bn">XC</span> smaller buyer, 380 lot. No strong positioning pattern in recent sessions.` },
+];
+
+const RT = [
+  { t:'11:13:33', p:'3.350', pct:'3,71%', a:'BUY',  lot:1,  buyer:'ZP', seller:'CC', big:false },
+  { t:'11:13:32', p:'3.340', pct:'3,4%',  a:'SELL', lot:1,  buyer:'NL', seller:'YP', big:false },
+  { t:'11:13:30', p:'3.340', pct:'3,4%',  a:'SELL', lot:10, buyer:'NL', seller:'SQ', big:false },
+  { t:'11:13:30', p:'3.340', pct:'3,4%',  a:'SELL', lot:1,  buyer:'AG', seller:'YP', big:false },
+  { t:'11:13:24', p:'3.350', pct:'3,71%', a:'BUY',  lot:2,  buyer:'ZP', seller:'CC', big:false },
+  { t:'11:13:23', p:'3.350', pct:'3,71%', a:'BUY',  lot:70, buyer:'ZP', seller:'PD', big:true  },
+  { t:'11:13:21', p:'3.350', pct:'3,71%', a:'BUY',  lot:48, buyer:'NL', seller:'YP', big:false },
+  { t:'11:13:20', p:'3.350', pct:'3,71%', a:'BUY',  lot:5,  buyer:'ZP', seller:'CC', big:false },
+  { t:'11:13:17', p:'3.340', pct:'3,4%',  a:'SELL', lot:1,  buyer:'SQ', seller:'YP', big:false },
+];
+
+const OB = [
+  { bf:12, bl:800, bid:3350, ask:3355, al:600, af:9,  bd:72, ad:55 },
+  { bf:8,  bl:500, bid:3345, ask:3360, al:400, af:6,  bd:45, ad:37 },
+  { bf:5,  bl:300, bid:3340, ask:3365, al:250, af:4,  bd:27, ad:23 },
+  { bf:3,  bl:150, bid:3335, ask:3370, al:180, af:3,  bd:14, ad:17 },
+  { bf:2,  bl:80,  bid:3330, ask:3375, al:120, af:2,  bd:7,  ad:11 },
+];
+
+// ─── BROKER CLASSIFICATION (F = Foreign, L = Local) ───
+// Foreign brokers: typically named institutions (DB, CS, MS, UBS style codes)
+// Using realistic split — ZP, NL, CC, YP are foreign; SQ, PD, AG, AK, XC, TP are local
+const BROKER_TYPE = {
+  'ZP':'F','NL':'F','CC':'F','YP':'F','RX':'F','DH':'F','ML':'F',
+  'SQ':'L','PD':'L','AG':'L','AK':'L','XC':'L','TP':'L','KZ':'L','BK':'L',
+};
+function brokerColor(code) {
+  const t = BROKER_TYPE[code];
+  if (t === 'F') return '#f59e0b'; // orange — Foreign
+  if (t === 'L') return '#8b5cf6'; // purple — Local
+  return '#6b7280'; // fallback grey
+}
+
+// ─── STATE ───
+let activeBroker = null, rtPaused = false, aiDown = false, noRt = false;
+
+// ─── RENDERS ───
+function renderBS(hl) {
+  document.getElementById('bsBody').innerHTML = BROKERS.map(d => {
+    const h = hl && (d.b === hl || d.s === hl);
+    const bc = brokerColor(d.b), sc = brokerColor(d.s);
+    return `<tr class="brow${h?' hl':''}" onclick="tapBroker('${d.b}','bs')">
+      <td style="color:${bc};font-weight:700">${d.b}</td><td>${d.bv.toLocaleString()}</td><td>${d.bl.toLocaleString()}</td>
+      <td style="color:${sc};font-weight:700">${d.s}</td><td>${d.sv.toLocaleString()}</td><td>${d.sl.toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderRT(hl, paused) {
+  const el = document.getElementById('liveEl');
+  if (paused) { el.className='pause-bdg'; el.innerHTML='⏸ Pause'; }
+  else         { el.className='live-bdg';  el.innerHTML='<span class="live-dot"></span>Live'; }
+
+  document.getElementById('rtBody').innerHTML = RT.map(r => {
+    const h = !noRt && hl && (r.buyer===hl || r.seller===hl);
+    const priceHtml = `<span style="color:var(--buy);font-weight:600">${r.p}</span> <span style="font-size:10.5px;color:var(--buy)">(${r.pct})</span>`;
+    return `<tr class="rtrow${h?' hl':''}" onclick="tapBroker('${r.buyer}','rt')">
+      <td>${r.t}</td>
+      <td>${priceHtml}</td>
+      <td class="${r.a==='BUY'?'bc':'sc'}">${r.a}</td>
+      <td>${r.lot}</td>
+      <td>${r.buyer}</td>
+      <td>${r.seller}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderOB() {
+  document.getElementById('obRows').innerHTML = OB.map(r =>
+    `<div class="ob-row" style="--bd:${r.bd}%;--ad:${r.ad}%">
+      <div class="obc bv">${r.bf}</div>
+      <div class="obc bv">${r.bl.toLocaleString()}</div>
+      <div class="obc bv">${r.bid.toLocaleString()}</div>
+      <div class="obc sv">${r.ask.toLocaleString()}</div>
+      <div class="obc sv">${r.al.toLocaleString()}</div>
+      <div class="obc sv">${r.af}</div>
+    </div>`
+  ).join('');
+}
+
+// ─── AI ───
+function showAI(text) {
+  const w = document.getElementById('aiWrap');
+  const c = document.getElementById('aiContent');
+  // reset animation by removing and re-adding the inner wrap
+  w.style.display = 'block';
+  w.classList.add('visible');
+  // force animation replay
+  const card = w.querySelector('.ai-wrap');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = '';
+  c.innerHTML = '<div class="skel-wrap"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+  const snap = activeBroker;
+  setTimeout(() => { if (activeBroker===snap) c.innerHTML = `<div class="ai-body">${text}</div>`; }, 1100);
+}
+function hideAI() {
+  const w = document.getElementById('aiWrap');
+  w.style.display = 'none';
+  w.classList.remove('visible');
+}
+
+// ─── INTERACTIONS ───
+function tapBroker(code, src) {
+  if (activeBroker === code) { clearAll(); return; }
+  activeBroker = code; noRt = false;
+  if (src === 'rt') rtPaused = true;
+  renderBS(code);
+  renderRT(code, rtPaused);
+  if (!aiDown) {
+    const e = BROKERS.find(d => d.b === code || d.s === code);
+    showAI(e ? e.ai : `<span class="bn">${code}</span> — no additional signal data available.`);
+  } else hideAI();
+}
+
+function clearAll() {
+  activeBroker = null; rtPaused = false; noRt = false;
+  renderBS(null); renderRT(null, false); hideAI();
+}
+
+function demo(s) {
+  aiDown = false; noRt = false;
+  switch(s) {
+    case 'default':  clearAll(); document.getElementById('tipEl').style.display='flex'; document.getElementById('rtTipEl').style.display='flex'; break;
+    case 'tap-zp':   clearAll(); activeBroker='ZP'; renderBS('ZP'); renderRT('ZP',false); showAI(BROKERS[0].ai); break;
+    case 'tap-nl':   clearAll(); activeBroker='NL'; renderBS('NL'); renderRT('NL',false); showAI(BROKERS[1].ai); break;
+    case 'tap-rt':   clearAll(); activeBroker='ZP'; rtPaused=true; renderBS('ZP'); renderRT('ZP',true); showAI(BROKERS[0].ai); break;
+    case 'clear':    clearAll(); break;
+    case 'ai-down':  aiDown=true; activeBroker='SQ'; renderBS('SQ'); renderRT('SQ',false); hideAI(); break;
+    case 'no-rt':    noRt=true; activeBroker='XC'; renderBS('XC'); renderRT(null,false); showAI(BROKERS[4].ai); break;
+  }
+}
+
+document.getElementById('tipX').onclick  = () => document.getElementById('tipEl').style.display = 'none';
+document.getElementById('rtTipX').onclick = () => document.getElementById('rtTipEl').style.display = 'none';
+document.getElementById('aiX').onclick   = clearAll;
+
+// ─── LIVE TICKER ───
+const BROKER_CODES = ['ZP','NL','SQ','AG','XC','YP','CC','PD','AK','TP','RX','DH','KZ','ML','BK'];
+const PRICES = [
+  {p:'3.350', pct:'3,71%'},
+  {p:'3.340', pct:'3,4%'},
+  {p:'3.350', pct:'3,71%'},
+  {p:'3.325', pct:'2,94%'},
+  {p:'3.350', pct:'3,71%'},
+  {p:'3.340', pct:'3,4%'},
+  {p:'3.350', pct:'3,71%'},
+];
+const MAX_RT_ROWS = 12;
+
+function nowTime() {
+  const n = new Date();
+  return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+}
+
+function randomRow() {
+  const price  = PRICES[Math.floor(Math.random() * PRICES.length)];
+  const action = Math.random() > 0.42 ? 'BUY' : 'SELL';
+  const lots   = [1, 1, 2, 5, 10, 15, 20, 25, 35, 48, 50, 70, 80, 100, 120][Math.floor(Math.random() * 15)];
+  const buyer  = BROKER_CODES[Math.floor(Math.random() * BROKER_CODES.length)];
+  let seller   = BROKER_CODES[Math.floor(Math.random() * BROKER_CODES.length)];
+  while (seller === buyer) seller = BROKER_CODES[Math.floor(Math.random() * BROKER_CODES.length)];
+  return { t: nowTime(), p: price.p, pct: price.pct, a: action, lot: lots, buyer, seller };
+}
+
+function prependRTRow(r) {
+  const tbody = document.getElementById('rtBody');
+  const hl    = !noRt && activeBroker && (r.buyer === activeBroker || r.seller === activeBroker);
+  const priceHtml = `<span style="color:var(--buy);font-weight:600">${r.p}</span> <span style="font-size:10.5px;color:var(--buy)">(${r.pct})</span>`;
+
+  const tr = document.createElement('tr');
+  tr.className = `rtrow${hl ? ' hl' : ''} rt-new`;
+  tr.onclick = () => tapBroker(r.buyer, 'rt');
+  tr.innerHTML = `
+    <td>${r.t}</td>
+    <td>${priceHtml}</td>
+    <td class="${r.a==='BUY'?'bc':'sc'}">${r.a}</td>
+    <td>${r.lot}</td>
+    <td>${r.buyer}</td>
+    <td>${r.seller}</td>`;
+
+  tbody.insertBefore(tr, tbody.firstChild);
+
+  // trim to MAX_RT_ROWS
+  while (tbody.rows.length > MAX_RT_ROWS) tbody.deleteRow(tbody.rows.length - 1);
+
+  // also push into RT array so highlight re-render works
+  RT.unshift(r);
+  if (RT.length > MAX_RT_ROWS) RT.pop();
+
+  // remove flash class after animation
+  setTimeout(() => tr.classList.remove('rt-new'), 600);
+}
+
+// Tick every 800–1800ms
+function scheduleTick() {
+  const delay = 800 + Math.random() * 1000;
+  setTimeout(() => {
+    if (!rtPaused) {
+      prependRTRow(randomRow());
+      // update timestamp
+      document.getElementById('rtTs').textContent = `Last update ${nowTime()}`;
+    }
+    scheduleTick();
+  }, delay);
+}
+scheduleTick();
+
+// ─── CANDLESTICK CHART ───
+(function() {
+  const canvas = document.getElementById('cc');
+  const wrap   = canvas.parentElement;
+  const dpr    = window.devicePixelRatio || 1;
+  const W      = wrap.offsetWidth - 44;
+  const H      = 175;
+  canvas.width  = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const candles = [
+    {o:3850,h:3900,l:3800,c:3870},{o:3870,h:3920,l:3840,c:3860},{o:3860,h:3880,l:3800,c:3810},
+    {o:3810,h:3850,l:3760,c:3780},{o:3780,h:3820,l:3750,c:3800},{o:3800,h:3840,l:3770,c:3760},
+    {o:3760,h:3790,l:3720,c:3730},{o:3730,h:3760,l:3700,c:3720},{o:3720,h:3750,l:3680,c:3740},
+    {o:3740,h:3770,l:3700,c:3710},{o:3710,h:3730,l:3670,c:3680},{o:3680,h:3720,l:3650,c:3700},
+    {o:3700,h:3730,l:3660,c:3660},{o:3660,h:3690,l:3620,c:3640},{o:3640,h:3680,l:3610,c:3650},
+    {o:3650,h:3680,l:3610,c:3620},{o:3620,h:3640,l:3570,c:3580},{o:3580,h:3620,l:3550,c:3600},
+    {o:3600,h:3640,l:3570,c:3560},{o:3560,h:3580,l:3500,c:3510},{o:3510,h:3560,l:3490,c:3540},
+    {o:3540,h:3570,l:3490,c:3500},{o:3500,h:3530,l:3460,c:3470},{o:3470,h:3500,l:3430,c:3450},
+    {o:3450,h:3480,l:3400,c:3420},{o:3420,h:3460,l:3390,c:3410},{o:3410,h:3440,l:3370,c:3380},
+    {o:3380,h:3420,l:3350,c:3370},{o:3370,h:3400,l:3330,c:3350},{o:3350,h:3380,l:3310,c:3340},
+    {o:3340,h:3370,l:3290,c:3310},{o:3310,h:3340,l:3270,c:3350},
+  ];
+  const allP = candles.flatMap(c=>[c.h,c.l]);
+  const minP = Math.min(...allP)-60, maxP = Math.max(...allP)+80, range=maxP-minP;
+  const padT=8, padB=8, padL=2;
+  const cw = (W-padL)/candles.length - 1.5;
+  const toY = p => padT + (1-(p-minP)/range)*(H-padT-padB);
+
+  // Grid
+  ctx.strokeStyle='rgba(0,0,0,0.05)'; ctx.lineWidth=1;
+  [3300,3450,3600,3750,3900].forEach(p=>{ ctx.beginPath(); ctx.moveTo(padL,toY(p)); ctx.lineTo(W,toY(p)); ctx.stroke(); });
+
+  // MA lines
+  const drawMA = (n,col) => {
+    ctx.strokeStyle=col; ctx.lineWidth=1.3; ctx.beginPath();
+    for(let i=n-1;i<candles.length;i++){
+      const avg=candles.slice(i-n+1,i+1).reduce((s,c)=>s+c.c,0)/n;
+      const x=padL+i*(cw+1.5)+cw/2, y=toY(avg);
+      i===n-1?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  };
+  drawMA(7,'rgba(245,158,11,0.8)');
+  drawMA(14,'rgba(139,92,246,0.75)');
+  drawMA(25,'rgba(59,130,246,0.7)');
+
+  // Candles
+  candles.forEach((c,i) => {
+    const bull = c.c>=c.o;
+    const col  = bull?'#22c55e':'#ef4444';
+    const x    = padL+i*(cw+1.5);
+    const oY=toY(c.o), cY=toY(c.c), hY=toY(c.h), lY=toY(c.l);
+    const bodyT=Math.min(oY,cY), bodyH=Math.max(Math.abs(cY-oY),1.5);
+    ctx.strokeStyle=col; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x+cw/2,hY); ctx.lineTo(x+cw/2,bodyT);
+    ctx.moveTo(x+cw/2,bodyT+bodyH); ctx.lineTo(x+cw/2,lY); ctx.stroke();
+    ctx.fillStyle=col; ctx.fillRect(x,bodyT,cw,bodyH);
+  });
+
+  // Dashed current price line
+  const last=candles[candles.length-1];
+  ctx.strokeStyle='rgba(34,197,94,0.5)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(0,toY(last.c)); ctx.lineTo(W,toY(last.c)); ctx.stroke();
+  ctx.setLineDash([]);
+})();
+
+// ─── VOLUME ───
+(function() {
+  const canvas=document.getElementById('vc');
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.parentElement.offsetWidth-44, H=36;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const vols=[320,280,450,510,390,420,600,550,480,620,380,490,530,460,410,590,640,700,580,490,520,440,510,560,480,420,390,610,750,680,820];
+  const maxV=Math.max(...vols), bw=W/vols.length-1;
+  vols.forEach((v,i)=>{
+    const barH=(v/maxV)*H;
+    ctx.fillStyle=i>0&&v>=vols[i-1]?'rgba(34,197,94,0.45)':'rgba(239,68,68,0.45)';
+    ctx.fillRect(i*(bw+1),H-barH,bw,barH);
+  });
+})();
+
+// ─── INIT ───
+renderBS(null); renderRT(null,false); renderOB();
+
+// ─── TRADE BOOK CHART ───
+(function() {
+  const canvas = document.getElementById('tbCanvas');
+  if (!canvas) return;
+  const wrap = canvas.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const W = wrap.offsetWidth - 56;
+  const H = 140;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // Cumulative buy/sell lines matching screenshot shape
+  const points = 60;
+  const buyData  = [], sellData = [];
+  let bc = 0, sc = 0;
+  for (let i = 0; i < points; i++) {
+    bc += Math.random() * 28000 + 4000;
+    sc += Math.random() * 16000 + 3000;
+    buyData.push(bc);
+    sellData.push(sc);
+  }
+  const maxVal = Math.max(...buyData);
+  const padT = 10, padB = 10;
+  const toY = v => padT + (1 - v / maxVal) * (H - padT - padB);
+  const toX = i => (i / (points - 1)) * W;
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(0,0,0,0.04)'; ctx.lineWidth = 1;
+  [0.33, 0.66].forEach(r => {
+    const y = padT + r * (H - padT - padB);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  });
+
+  // Draw line helper
+  function drawLine(data, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    data.forEach((v, i) => i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v)));
+    ctx.stroke();
+    // fill under
+    ctx.lineTo(toX(data.length - 1), H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fillStyle = color.replace(')', ',0.08)').replace('rgb', 'rgba');
+    ctx.fill();
+  }
+  drawLine(sellData, 'rgb(239,68,68)');
+  drawLine(buyData,  'rgb(34,197,94)');
+})();
+</script>
+</body>
+</html>
