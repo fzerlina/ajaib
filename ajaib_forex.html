@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajaib Forex — Clickable Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap');
+:root {
+  --green:#00C076; --green-bg:#E6F9F1; --green-dk:#009A5E;
+  --red:#E84040; --red-bg:#FDEAEA; --red-dk:#C42E2E;
+  --blue:#0050FF; --blue-bg:#E6EEFF; --blue-mid:#3373FF;
+  --navy:#0D1421; --t1:#0D1421; --t2:#4A5568; --t3:#94A3B8;
+  --border:#E8ECF0; --surface:#F7F9FC; --white:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',-apple-system,sans-serif;background:#1A1A2E;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:28px 0 48px;}
+
+.proto-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;width:340px;}
+.proto-title{font-size:12px;font-weight:700;color:rgba(255,255,255,0.45);letter-spacing:0.06em;text-transform:uppercase;}
+.step-dots{display:flex;gap:6px;margin-left:auto;}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.2);transition:background 0.3s;}
+.dot.active{background:#fff;}
+
+.phone{width:340px;height:680px;background:var(--white);border-radius:44px;border:8px solid #2A2A3E;overflow:hidden;position:relative;box-shadow:0 32px 80px rgba(0,0,0,0.5);}
+.phone::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:88px;height:26px;background:#2A2A3E;border-radius:0 0 20px 20px;z-index:200;}
+
+.phone-inner{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;}
+.status{background:var(--white);padding:32px 18px 4px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:10;}
+.st-time{font-size:13px;font-weight:700;color:var(--t1);}
+.st-right{display:flex;gap:5px;align-items:center;}
+.sig{display:flex;gap:2px;align-items:flex-end;}
+.sig span{background:var(--t1);border-radius:1.5px;display:block;width:3.5px;}
+.batt{font-size:10px;font-weight:700;color:var(--t1);}
+.nav{background:var(--white);padding:6px 16px 9px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;z-index:10;}
+.nav-back{font-size:13px;color:var(--blue);font-weight:500;display:flex;align-items:center;gap:3px;}
+.nav-mid{text-align:center;}
+.nav-pair{font-size:15px;font-weight:800;color:var(--t1);}
+.nav-price{font-size:11px;font-weight:600;margin-top:1px;}
+.nav-price.up{color:var(--green);}
+.nav-icons{display:flex;gap:12px;align-items:center;}
+
+/* chart fills middle, sheet anchored inside here */
+.chart-wrap{flex:1;position:relative;overflow:hidden;background:var(--white);min-height:0;}
+.chart-wrap canvas{position:absolute;top:0;left:0;width:100%;height:100%;}
+
+.btn-o{flex:2;background:var(--blue);border:none;border-radius:13px;font-size:14px;font-weight:800;color:#fff;padding:11px 0;font-family:inherit;cursor:pointer;}
+.btn-o:active{opacity:0.85;}
+.btn-t{flex:1;background:transparent;border:none;border-radius:13px;font-size:12px;font-weight:700;color:var(--t2);padding:11px 0;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;}
+.btn-t:active{background:var(--surface);}
+
+/* below-chart: constrained height so it never pushes bot off */
+.below-chart{background:var(--white);border-top:1px solid var(--border);flex-shrink:0;padding:9px 14px 7px;max-height:180px;overflow-y:auto;}
+.pos-header{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:7px;}
+.pos-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 13px;margin-bottom:6px;}
+.pos-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;}
+.pos-l{font-size:12px;color:var(--t3);font-weight:500;}
+.pos-v{font-size:13px;font-weight:700;color:var(--t1);}
+.pos-v.g{color:var(--green-dk);}
+.pos-v.r{color:var(--red);}
+.close-row{border-top:1px solid var(--border);margin-top:6px;padding-top:7px;display:flex;justify-content:space-between;align-items:center;}
+.close-btn{background:var(--red-bg);border:1.5px solid var(--red);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--red);font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:5px;}
+
+/* sheet slides up from phone bottom, covers CTA bar */
+.sheet{position:absolute;bottom:0;left:0;right:0;background:var(--white);border-radius:22px 22px 0 0;border-top:1px solid var(--border);padding:12px 16px 16px;z-index:60;transform:translateY(100%);transition:transform 0.32s cubic-bezier(0.32,0.72,0,1);}
+.sheet.open{transform:translateY(0);}
+/* bot sits below sheet when sheet is open */
+.bot{background:var(--white);border-top:1px solid var(--border);padding:9px 14px 12px;display:flex;gap:8px;flex-shrink:0;z-index:10;position:relative;}
+.sheet-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 12px;}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sheet-ttl{font-size:17px;font-weight:800;color:var(--t1);}
+.sheet-sub{font-size:12px;color:var(--t3);margin-left:6px;}
+.sheet-x{width:28px;height:28px;background:var(--surface);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--t3);cursor:pointer;}
+.sheet-x:active{background:var(--border);}
+
+.dir-row{display:flex;gap:10px;margin-bottom:12px;}
+.dir-buy{flex:1;border:none;border-radius:13px;font-size:14px;font-weight:800;padding:10px 0;font-family:inherit;cursor:pointer;background:var(--green);color:#fff;}
+.dir-sell{flex:1;border:1.5px solid var(--border);border-radius:13px;font-size:14px;font-weight:800;padding:10px 0;font-family:inherit;cursor:pointer;background:var(--surface);color:var(--t3);}
+
+.frow{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.flabel{font-size:13px;color:var(--t3);font-weight:600;}
+.price-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
+.price-input{font-size:15px;font-weight:700;border:1.5px solid var(--blue-mid);border-radius:10px;padding:6px 12px;background:var(--blue-bg);color:var(--blue);font-family:inherit;text-align:right;width:140px;outline:none;}
+.price-input:focus{border-color:var(--blue);background:#fff;color:var(--t1);box-shadow:0 0 0 3px rgba(0,80,255,0.12);}
+.price-hint{font-size:10px;font-weight:600;color:var(--blue);opacity:0.7;}
+
+.segs{display:flex;gap:5px;}
+.seg{min-width:46px;text-align:center;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;color:var(--t3);padding:6px 8px;cursor:pointer;}
+.seg.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+.rrs{display:flex;gap:5px;}
+.rr{min-width:46px;text-align:center;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:700;color:var(--t3);padding:6px 8px;cursor:pointer;}
+.rr.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+
+.calc-row{display:flex;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 14px;margin-bottom:11px;}
+.calc-item{text-align:center;}
+.calc-lbl{font-size:11px;color:var(--t3);font-weight:600;display:block;margin-bottom:3px;}
+.calc-val{font-size:15px;font-weight:800;display:block;}
+.calc-val.r{color:var(--red);}
+.calc-val.g{color:var(--green-dk);}
+.calc-val.n{color:var(--t1);}
+
+.hold-btn{width:100%;background:var(--blue);border:none;border-radius:16px;color:#fff;font-size:15px;font-weight:800;padding:16px 0;font-family:inherit;letter-spacing:0.02em;cursor:pointer;position:relative;overflow:hidden;}
+.hold-bar{position:absolute;top:0;left:0;bottom:0;width:0%;background:rgba(255,255,255,0.24);border-radius:16px 0 0 16px;pointer-events:none;}
+.hold-label{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;}
+
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(13,20,33,0.9);color:#fff;border-radius:12px;padding:9px 18px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity 0.2s;white-space:nowrap;z-index:300;}
+.toast.show{opacity:1;}
+
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.spinner{width:18px;height:18px;animation:spin 0.9s linear infinite;}
+
+.proto-footer{margin-top:16px;width:340px;display:flex;justify-content:space-between;align-items:center;}
+.screen-name{font-size:12px;font-weight:600;color:rgba(255,255,255,0.55);}
+.nav-hint{font-size:11px;color:rgba(255,255,255,0.28);}
+</style>
+</head>
+<body>
+
+<div class="proto-header">
+  <div class="proto-title">Ajaib Forex · Main Flow</div>
+  <div class="step-dots">
+    <div class="dot active" id="d0"></div>
+    <div class="dot" id="d1"></div>
+    <div class="dot" id="d2"></div>
+    <div class="dot" id="d3"></div>
+  </div>
+</div>
+
+<div class="phone" id="phone">
+  <div class="phone-inner" id="phoneInner">
+
+    <div class="status">
+      <span class="st-time">09:41</span>
+      <div class="st-right">
+        <div class="sig"><span style="height:5px"></span><span style="height:8px"></span><span style="height:11px"></span><span style="height:14px"></span></div>
+        <span class="batt">100%</span>
+      </div>
+    </div>
+    <div class="nav">
+      <div style="width:24px;"></div>
+      <div class="nav-mid">
+        <div class="nav-pair">EUR/USD</div>
+        <div class="nav-price up" id="navPrice">1.0847 &thinsp;▲ 0.12%</div>
+      </div>
+      <div class="nav-icons">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="6" stroke="#4A5568" stroke-width="1.6"/><line x1="12.5" y1="12.5" x2="17" y2="17" stroke="#4A5568" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="chart-wrap" id="chartWrap">
+      <canvas id="chartCanvas"></canvas>
+      <canvas id="executedCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 0.4s;"></canvas>
+    </div>
+
+    <!-- below-chart: positions list -->
+    <div class="below-chart" id="belowChart" style="display:none;">
+      <div id="positionsList"></div>
+    </div>
+
+    <!-- Fast Trade sheet — child of phone-inner so bottom:0 = phone bottom -->
+    <div class="sheet" id="tradeSheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div><span class="sheet-ttl">Fast Trade</span><span class="sheet-sub">EUR/USD</span></div>
+        <div class="sheet-x" onclick="closeSheet()">✕</div>
+      </div>
+      <div class="dir-row">
+        <button class="dir-buy" id="buyBtn" onclick="setDir('buy')">Buy</button>
+        <button class="dir-sell" id="sellBtn" onclick="setDir('sell')">Sell</button>
+      </div>
+      <div class="frow">
+        <span class="flabel">Limit Price</span>
+        <div class="price-wrap">
+          <input class="price-input" id="priceInput" type="number" value="1.0831" step="0.0001" oninput="syncPriceFromInput()"/>
+          <span class="price-hint" id="priceHint">from drawn level</span>
+        </div>
+      </div>
+      <div class="frow">
+        <span class="flabel">Lot</span>
+        <div class="segs">
+          <div class="seg on" onclick="pickSeg(this,'lot')">0.1</div>
+          <div class="seg" onclick="pickSeg(this,'lot')">0.5</div>
+          <div class="seg" onclick="pickSeg(this,'lot')">1.0</div>
+        </div>
+      </div>
+      <div class="frow">
+        <span class="flabel">R:R</span>
+        <div class="rrs">
+          <div class="rr" onclick="pickSeg(this,'rr')">1:1</div>
+          <div class="rr on" onclick="pickSeg(this,'rr')">1:2</div>
+          <div class="rr" onclick="pickSeg(this,'rr')">1:3</div>
+        </div>
+      </div>
+      <div class="calc-row">
+        <div class="calc-item"><span class="calc-lbl">SL</span><span class="calc-val r" id="slVal">−27p</span></div>
+        <div class="calc-item"><span class="calc-lbl">TP</span><span class="calc-val g" id="tpVal">+54p</span></div>
+        <div class="calc-item"><span class="calc-lbl">Margin</span><span class="calc-val n" id="marginVal">$23</span></div>
+      </div>
+      <button class="hold-btn" id="holdBtn" onmousedown="startHold()" onmouseup="cancelHold()" ontouchstart="startHold(event)" ontouchend="cancelHold()">
+        <div class="hold-bar" id="holdBar"></div>
+        <div class="hold-label" id="holdLabel">Hold 0.5s to Execute</div>
+      </button>
+    </div>
+
+    <!-- bottom bar: always visible -->
+    <div class="bot">
+      <button class="btn-o" onclick="showToast('Order form coming soon')">Order</button>
+      <button class="btn-t" onclick="openSheet()"><span style="font-size:14px;">⚡</span>Fast Trade</button>
+    </div>
+
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="proto-footer">
+  <div class="screen-name" id="screenName">Drag the dashed line to set your entry price</div>
+  <div class="nav-hint" id="navHint">step 1 of 3</div>
+</div>
+
+<script>
+const PRICE_TOP    = 1.0920;
+const PRICE_BOTTOM = 1.0760;
+const PRICE_RANGE  = PRICE_TOP - PRICE_BOTTOM;
+const LIVE_PRICE   = 1.0847;
+
+let drawnLineY = null;
+let drawnPrice = 1.0831;
+let isDragging = false;
+let sheetOpen  = false;
+let executed   = false;
+let holdTimer  = null;
+let positions  = [];
+
+const canvas    = document.getElementById('chartCanvas');
+const execCanvas= document.getElementById('executedCanvas');
+const ctx       = canvas.getContext('2d');
+const ectx      = execCanvas.getContext('2d');
+const chartWrap = document.getElementById('chartWrap');
+
+function resize() {
+  const rect = chartWrap.getBoundingClientRect();
+  canvas.width  = rect.width  * devicePixelRatio;
+  canvas.height = rect.height * devicePixelRatio;
+  canvas.style.width  = rect.width  + 'px';
+  canvas.style.height = rect.height + 'px';
+  execCanvas.width  = canvas.width;
+  execCanvas.height = canvas.height;
+  execCanvas.style.width  = canvas.style.width;
+  execCanvas.style.height = canvas.style.height;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  ectx.scale(devicePixelRatio, devicePixelRatio);
+  if (drawnLineY === null) drawnLineY = priceToY(drawnPrice);
+  draw();
+}
+
+function W() { return canvas.width  / devicePixelRatio; }
+function H() { return canvas.height / devicePixelRatio; }
+
+function priceToY(p) {
+  return ((PRICE_TOP - p) / PRICE_RANGE) * H() * 0.88 + H() * 0.04;
+}
+function yToPrice(y) {
+  return Math.round((PRICE_TOP - ((y - H()*0.04) / (H()*0.88)) * PRICE_RANGE) * 10000) / 10000;
+}
+
+const candles = [
+  {o:1.0880,h:1.0898,l:1.0862,c:1.0868},
+  {o:1.0868,h:1.0884,l:1.0854,c:1.0876},
+  {o:1.0876,h:1.0891,l:1.0862,c:1.0884},
+  {o:1.0884,h:1.0896,l:1.0870,c:1.0873},
+  {o:1.0873,h:1.0889,l:1.0856,c:1.0882},
+  {o:1.0882,h:1.0894,l:1.0868,c:1.0888},
+  {o:1.0888,h:1.0902,l:1.0872,c:1.0878},
+  {o:1.0878,h:1.0896,l:1.0862,c:1.0890},
+  {o:1.0890,h:1.0906,l:1.0876,c:1.0898},
+  {o:1.0898,h:1.0910,l:1.0882,c:1.0886},
+  {o:1.0886,h:1.0900,l:1.0870,c:1.0894},
+  {o:1.0894,h:1.0912,l:1.0880,c:1.0904},
+  {o:1.0904,h:1.0916,l:1.0886,c:1.0894},
+];
+
+function draw() {
+  const w = W(), h = H();
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+  if (sheetOpen) { ctx.fillStyle='rgba(0,80,255,0.014)'; ctx.fillRect(0,0,w,h); }
+
+  const MARGIN_R = 52, chartW = w - MARGIN_R;
+
+  // grid + labels
+  [1.0920,1.0880,1.0847,1.0810,1.0770].forEach(p => {
+    const y = priceToY(p);
+    ctx.strokeStyle='#F1F5F9'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(chartW,y); ctx.stroke();
+    ctx.fillStyle='#94A3B8'; ctx.font='600 10px DM Sans,sans-serif'; ctx.textAlign='left';
+    ctx.fillText(p.toFixed(4), chartW+4, y+4);
+  });
+
+  // candles
+  const cW=18, cGap=8, totalW=candles.length*(cW+cGap);
+  const startX = chartW - totalW + cGap;
+  candles.forEach((c,i) => {
+    const x=startX+i*(cW+cGap);
+    const yh=priceToY(c.h), yl=priceToY(c.l), yo=priceToY(c.o), yc=priceToY(c.c);
+    const bull=c.c>=c.o, col=bull?'#00C076':'#E84040';
+    ctx.strokeStyle=col; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(x+cW/2,yh); ctx.lineTo(x+cW/2,yl); ctx.stroke();
+    ctx.fillStyle=col;
+    ctx.beginPath(); ctx.roundRect(x,Math.min(yo,yc),cW,Math.max(Math.abs(yo-yc),2),2); ctx.fill();
+  });
+
+  // live price badge
+  const liveY=priceToY(LIVE_PRICE);
+  ctx.strokeStyle='#00C076'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(chartW,liveY); ctx.lineTo(chartW+4,liveY); ctx.stroke();
+  ctx.fillStyle='#00C076'; ctx.beginPath(); ctx.roundRect(chartW+2,liveY-10,50,20,4); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='bold 10px DM Sans,sans-serif'; ctx.textAlign='left';
+  ctx.fillText(LIVE_PRICE.toFixed(4), chartW+6, liveY+4);
+
+  // TF bar
+  ['5m','15m','1h','4h','1D'].forEach((t,i) => {
+    ctx.fillStyle=t==='1h'?'#0D1421':'#94A3B8';
+    ctx.font=t==='1h'?'bold 11px DM Sans,sans-serif':'500 11px DM Sans,sans-serif';
+    ctx.textAlign='left'; ctx.fillText(t, 12+i*36, h-8);
+  });
+
+  // drawn level
+  const dy=drawnLineY, dp=yToPrice(dy);
+  ctx.save();
+  ctx.strokeStyle='#0050FF'; ctx.lineWidth=1.8; ctx.setLineDash([6,4]);
+  ctx.beginPath(); ctx.moveTo(0,dy); ctx.lineTo(chartW,dy); ctx.stroke();
+  ctx.setLineDash([]); ctx.restore();
+
+  const label='drawn level '+dp.toFixed(4);
+  ctx.fillStyle='rgba(0,80,255,0.09)';
+  ctx.beginPath(); ctx.roundRect(8,dy-14,8+ctx.measureText(label).width+8,16,4); ctx.fill();
+  ctx.fillStyle='#0050FF'; ctx.font='bold 10px DM Sans,sans-serif'; ctx.textAlign='left';
+  ctx.fillText(label,12,dy);
+
+  // drag handle
+  const hx=chartW-10;
+  ctx.fillStyle='#0050FF'; ctx.beginPath(); ctx.arc(hx,dy,8,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='bold 10px DM Sans,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('⋮',hx,dy+4);
+
+  ctx.restore();
+}
+
+function drawExecuted() {
+  const w=W(), h=H(); ectx.clearRect(0,0,w,h);
+  if (!positions.length) return;
+  const chartW=w-52;
+  const colors=['#0050FF','#7B2FFF','#FF6B00','#00A8CC'];
+
+  positions.forEach((pos,idx) => {
+    const col=colors[idx%colors.length];
+    const entryY=priceToY(pos.entry), slY=priceToY(pos.sl), tpY=priceToY(pos.tp);
+    ectx.save(); ectx.globalAlpha=idx===positions.length-1?1:0.55;
+
+    ectx.strokeStyle='#00C076'; ectx.lineWidth=1.5; ectx.setLineDash([6,4]);
+    ectx.beginPath(); ectx.moveTo(0,tpY); ectx.lineTo(chartW,tpY); ectx.stroke();
+    ectx.setLineDash([]);
+    ectx.fillStyle='#E6F9F1'; ectx.beginPath(); ectx.roundRect(8+idx*4,tpY-13,70,14,4); ectx.fill();
+    ectx.fillStyle='#009A5E'; ectx.font='bold 9px DM Sans,sans-serif'; ectx.textAlign='left';
+    ectx.fillText('TP '+pos.tp.toFixed(4),12+idx*4,tpY-1);
+
+    ectx.strokeStyle=col; ectx.lineWidth=2;
+    ectx.beginPath(); ectx.moveTo(0,entryY); ectx.lineTo(chartW,entryY); ectx.stroke();
+    ectx.fillStyle=col+'22'; ectx.beginPath(); ectx.roundRect(8+idx*4,entryY-13,82,14,4); ectx.fill();
+    ectx.fillStyle=col; ectx.font='bold 9px DM Sans,sans-serif';
+    ectx.fillText('Entry '+pos.entry.toFixed(4),12+idx*4,entryY-1);
+
+    ectx.strokeStyle='#E84040'; ectx.lineWidth=1.5; ectx.setLineDash([6,4]);
+    ectx.beginPath(); ectx.moveTo(0,slY); ectx.lineTo(chartW,slY); ectx.stroke();
+    ectx.setLineDash([]);
+    ectx.fillStyle='#FDEAEA'; ectx.beginPath(); ectx.roundRect(8+idx*4,slY-13,70,14,4); ectx.fill();
+    ectx.fillStyle='#C42E2E'; ectx.font='bold 9px DM Sans,sans-serif';
+    ectx.fillText('SL '+pos.sl.toFixed(4),12+idx*4,slY-1);
+    ectx.restore();
+  });
+
+  const last=positions[positions.length-1];
+  const lastY=priceToY(last.entry), pnl=calcPnl(last);
+  const pnlStr=(pnl>=0?'+':'')+' $'+pnl.toFixed(2);
+  ectx.fillStyle=pnl>=0?'#E6F9F1':'#FDEAEA';
+  ectx.beginPath(); ectx.roundRect(w-52-88,lastY-50,78,36,8); ectx.fill();
+  ectx.fillStyle=pnl>=0?'#009A5E':'#C42E2E';
+  ectx.font='bold 12px DM Sans,sans-serif'; ectx.textAlign='center';
+  ectx.fillText(pnlStr,(w-52)-49,lastY-29);
+  ectx.font='500 10px DM Sans,sans-serif';
+  ectx.fillText(positions.length+' pos open',(w-52)-49,lastY-16);
+}
+
+// drag
+function getEventY(e) {
+  const rect=chartWrap.getBoundingClientRect();
+  return e.touches ? e.touches[0].clientY-rect.top : e.clientY-rect.top;
+}
+function isNearLine(y) { return Math.abs(y-drawnLineY)<18; }
+
+chartWrap.addEventListener('mousedown', onDragStart);
+chartWrap.addEventListener('touchstart', onDragStart, {passive:false});
+window.addEventListener('mousemove', onDragMove);
+window.addEventListener('touchmove', onDragMove, {passive:false});
+window.addEventListener('mouseup', onDragEnd);
+window.addEventListener('touchend', onDragEnd);
+
+function onDragStart(e) {
+  if (sheetOpen) return;
+  const y=getEventY(e);
+  if (isNearLine(y)) { isDragging=true; e.preventDefault(); }
+}
+function onDragMove(e) {
+  if (!isDragging) return;
+  e.preventDefault();
+  let y=getEventY(e);
+  y=Math.max(H()*0.04, Math.min(H()*0.88, y));
+  drawnLineY=y; drawnPrice=yToPrice(y);
+  const inp=document.getElementById('priceInput');
+  if (inp) inp.value=drawnPrice.toFixed(4);
+  updateCalc(); draw();
+}
+function onDragEnd() {
+  if (!isDragging) return;
+  isDragging=false;
+  setStep(0,'Level set — tap ⚡ Fast Trade to trade','step 1 done');
+}
+
+// sheet
+function openSheet() {
+  sheetOpen=true;
+  document.getElementById('tradeSheet').classList.add('open');
+  // reset hold button state
+  const bar=document.getElementById('holdBar');
+  const lbl=document.getElementById('holdLabel');
+  if (bar) { bar.style.transition='none'; bar.style.width='0%'; }
+  if (lbl) lbl.textContent='Hold 0.5s to Execute';
+  // sync price to drawn level
+  const inp=document.getElementById('priceInput');
+  inp.value=drawnPrice.toFixed(4);
+  document.getElementById('priceHint').textContent='from drawn level';
+  updateCalc();
+  setStep(1,'Review & confirm your trade','step 2 of 3');
+  draw();
+}
+function closeSheet() {
+  sheetOpen=false;
+  document.getElementById('tradeSheet').classList.remove('open');
+  setStep(positions.length>0?3:0, positions.length>0?positions.length+' posisi terbuka':'Drag the dashed line to set your entry price', positions.length>0?positions.length+' position(s) open':'step 1 of 3');
+  draw();
+}
+function syncPriceFromInput() {
+  drawnPrice=parseFloat(document.getElementById('priceInput').value)||drawnPrice;
+  drawnLineY=priceToY(drawnPrice);
+  document.getElementById('priceHint').textContent='edited manually';
+  updateCalc(); draw();
+}
+
+// hold
+function startHold(e) {
+  if (e) e.preventDefault();
+  const bar=document.getElementById('holdBar'), label=document.getElementById('holdLabel');
+  bar.style.transition='none'; bar.style.width='0%';
+  void bar.offsetWidth;
+  bar.style.transition='width 0.5s linear'; bar.style.width='100%';
+  label.innerHTML='<svg class="spinner" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="rgba(255,255,255,0.35)" stroke-width="2"/><path d="M9 1.5A7.5 7.5 0 0 1 16.5 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg> Executing…';
+  holdTimer=setTimeout(confirmOrder, 500);
+}
+function cancelHold() {
+  if (!holdTimer) return;
+  clearTimeout(holdTimer); holdTimer=null;
+  const bar=document.getElementById('holdBar'), label=document.getElementById('holdLabel');
+  bar.style.transition='none'; bar.style.width='0%';
+  label.textContent='Hold 0.5s to Execute';
+}
+function confirmOrder() {
+  holdTimer=null;
+  closeSheet();
+  const lot=document.querySelector('.segs .seg.on')?.textContent||'0.1';
+  const rrTxt=document.querySelector('.rrs .rr.on')?.textContent||'1:2';
+  const rrMap={'1:1':1,'1:2':2,'1:3':3};
+  const sl=parseFloat((drawnPrice-0.0027).toFixed(4));
+  const tp=parseFloat((drawnPrice+0.0027*(rrMap[rrTxt]||2)).toFixed(4));
+  const dir=document.getElementById('buyBtn').style.background.includes('00C076')?'Buy':'Sell';
+  positions.push({id:positions.length+1, entry:drawnPrice, sl, tp, lot, dir});
+  drawExecuted(); execCanvas.style.opacity='1'; executed=true;
+  renderPositions();
+  document.getElementById('belowChart').style.display='block';
+  document.getElementById('navPrice').innerHTML='1.0862 &thinsp;▲ 0.28%';
+  const n=positions.length;
+  setStep(3, n+' posisi terbuka', n+' position'+(n>1?'s':'')+' open');
+  setDot(3);
+  drawnPrice=LIVE_PRICE-0.001; drawnLineY=priceToY(drawnPrice);
+  draw();
+}
+
+function renderPositions() {
+  const list=document.getElementById('positionsList');
+  const totalPnl=positions.reduce((s,p)=>s+calcPnl(p),0);
+  const n=positions.length;
+  let html='<div class="pos-header">'+n+' posisi terbuka &nbsp;·&nbsp; <span style="color:var(--green-dk);">Total '+(totalPnl>=0?'+':'')+' $'+totalPnl.toFixed(2)+'</span></div>';
+  positions.forEach((p,i) => {
+    const pnl=calcPnl(p), pnlStr=(pnl>=0?'+':'')+' $'+pnl.toFixed(2), pnlCls=pnl>=0?'g':'r';
+    html+='<div class="pos-card">'+
+      '<div class="pos-row"><span class="pos-l">'+p.dir+' / Lot '+p.lot+'</span><span class="pos-v">Entry '+p.entry.toFixed(4)+'</span></div>'+
+      '<div class="pos-row"><span class="pos-l">SL / TP</span><span class="pos-v">'+p.sl.toFixed(4)+' / '+p.tp.toFixed(4)+'</span></div>'+
+      '<div class="close-row"><span class="pos-v '+pnlCls+'">'+pnlStr+'</span>'+
+      '<button class="close-btn" onclick="closePosition('+i+')"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="1.5" width="11" height="11" rx="2.5" stroke="#E84040" stroke-width="1.8"/><line x1="4" y1="7" x2="10" y2="7" stroke="#E84040" stroke-width="2" stroke-linecap="round"/></svg> Close</button>'+
+      '</div></div>';
+  });
+  list.innerHTML=html;
+}
+
+function calcPnl(p) {
+  const pips=Math.round((LIVE_PRICE-p.entry)*10000);
+  return Math.round(pips*parseFloat(p.lot)*10)/10;
+}
+
+function closePosition(idx) {
+  positions.splice(idx,1);
+  if (!positions.length) {
+    executed=false; execCanvas.style.opacity='0';
+    document.getElementById('belowChart').style.display='none';
+    setStep(0,'Drag the dashed line to set your entry price','step 1 of 3');
+    setDot(0); draw();
+  } else {
+    drawExecuted(); renderPositions();
+    setStep(3,positions.length+' posisi terbuka',positions.length+' position(s) open');
+  }
+}
+
+function setDir(dir) {
+  const buy=document.getElementById('buyBtn'), sell=document.getElementById('sellBtn');
+  const base='flex:1;border-radius:13px;font-size:14px;font-weight:800;padding:10px 0;font-family:inherit;cursor:pointer;';
+  if (dir==='buy') {
+    buy.style.cssText=base+'border:none;background:var(--green);color:#fff;';
+    sell.style.cssText=base+'border:1.5px solid var(--border);background:var(--surface);color:var(--t3);';
+  } else {
+    sell.style.cssText=base+'border:none;background:var(--red);color:#fff;';
+    buy.style.cssText=base+'border:1.5px solid var(--border);background:var(--surface);color:var(--t3);';
+  }
+}
+
+function pickSeg(el,group) {
+  el.closest(group==='lot'?'.segs':'.rrs').querySelectorAll(group==='lot'?'.seg':'.rr').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on'); updateCalc();
+}
+
+function updateCalc() {
+  const lot=parseFloat(document.querySelector('.segs .seg.on')?.textContent||'0.1');
+  const rrTxt=document.querySelector('.rrs .rr.on')?.textContent||'1:2';
+  const rrMap={'1:1':1,'1:2':2,'1:3':3};
+  const slPips=27, tpPips=slPips*(rrMap[rrTxt]||2);
+  document.getElementById('slVal').textContent='−'+slPips+'p';
+  document.getElementById('tpVal').textContent='+'+tpPips+'p';
+  document.getElementById('marginVal').textContent='$'+Math.round(lot*230);
+}
+
+function setStep(s,name,hint) {
+  document.getElementById('screenName').textContent=name;
+  document.getElementById('navHint').textContent=hint;
+  setDot(s<3?s:3);
+}
+function setDot(idx) {
+  ['d0','d1','d2','d3'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',i===idx));
+}
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+window.addEventListener('load', resize);
+window.addEventListener('resize', resize);
+</script>
+</body>
+</html>
