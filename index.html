@@ -20,8 +20,8 @@
   --sell: #ef4444;
   --accent: #2563eb;
   --accent-bg: #eff6ff;
-  --hl-row: #eef4ff;
-  --hl-left: #2563eb;
+  --hl-row: #f0f0f0;
+  --hl-left: #9ca3af;
   --ai-bg: #f0f4ff;
   --ai-border: #c7d2fe;
   --ai-label: #4338ca;
@@ -450,12 +450,9 @@ body {
 .rttable th:first-child { text-align: left; padding-left: 16px; }
 .rttable th:last-child { padding-right: 16px; }
 .rtrow {
-  cursor: pointer;
   border-bottom: 1px solid var(--border-inner);
-  transition: background 0.1s;
   background: var(--white);
 }
-.rtrow:hover { background: #fafafa; }
 .rtrow.hl { background: var(--hl-row); border-left: 3px solid var(--hl-left); }
 .rtrow td {
   padding: 8px 10px;
@@ -576,11 +573,7 @@ body {
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 
 /* ─── RT new row flash ─── */
-@keyframes rowFlash {
-  0%   { background: #dbeafe; }
-  100% { background: transparent; }
-}
-.rt-new { animation: rowFlash 0.6s ease forwards; }
+.rt-new {}
 
 /* ─── FOREIGN-DOMESTIC ACTIVITY ─── */
 .fdom-wrap { background: var(--white); }
@@ -848,13 +841,6 @@ body {
     <!-- gap -->
     <div class="sec-gap"></div>
 
-    <!-- RT awareness tip — above section title -->
-    <div class="tip-bar" id="rtTipEl" style="margin-top:10px;margin-bottom:0">
-      <span style="font-size:14px;flex-shrink:0">💡</span>
-      <span class="tip-txt">Tap kode broker untuk melihat aktivitasnya.</span>
-      <span class="tip-x" id="rtTipX">✕</span>
-    </div>
-
     <!-- ── RUNNING TRADE ── -->
     <div class="rt-head">
       <div class="rt-left">
@@ -1090,7 +1076,7 @@ function brokerColor(code) {
 }
 
 // ─── STATE ───
-let activeBroker = null, rtPaused = false, aiDown = false, noRt = false;
+let activeBroker = null, aiDown = false, noRt = false;
 
 // ─── RENDERS ───
 function renderBS(hl) {
@@ -1104,15 +1090,15 @@ function renderBS(hl) {
   }).join('');
 }
 
-function renderRT(hl, paused) {
+function renderRT(hl) {
   const el = document.getElementById('liveEl');
-  if (paused) { el.className='pause-bdg'; el.innerHTML='⏸ Pause'; }
-  else         { el.className='live-bdg';  el.innerHTML='<span class="live-dot"></span>Live'; }
+  el.className='live-bdg';
+  el.innerHTML='<span class="live-dot"></span>Live';
 
   document.getElementById('rtBody').innerHTML = RT.map(r => {
     const h = !noRt && hl && (r.buyer===hl || r.seller===hl);
     const priceHtml = `<span style="color:var(--buy);font-weight:600">${r.p}</span> <span style="font-size:10.5px;color:var(--buy)">(${r.pct})</span>`;
-    return `<tr class="rtrow${h?' hl':''}" onclick="tapBroker('${r.buyer}','rt')">
+    return `<tr class="rtrow${h?' hl':''}">
       <td>${r.t}</td>
       <td>${priceHtml}</td>
       <td class="${r.a==='BUY'?'bc':'sc'}">${r.a}</td>
@@ -1159,12 +1145,11 @@ function hideAI() {
 }
 
 // ─── INTERACTIONS ───
-function tapBroker(code, src) {
+function tapBroker(code) {
   if (activeBroker === code) { clearAll(); return; }
   activeBroker = code; noRt = false;
-  if (src === 'rt') rtPaused = true;
   renderBS(code);
-  renderRT(code, rtPaused);
+  renderRT(code);
   if (!aiDown) {
     const e = BROKERS.find(d => d.b === code || d.s === code);
     showAI(e ? e.ai : `<span class="bn">${code}</span> — no additional signal data available.`);
@@ -1172,25 +1157,23 @@ function tapBroker(code, src) {
 }
 
 function clearAll() {
-  activeBroker = null; rtPaused = false; noRt = false;
-  renderBS(null); renderRT(null, false); hideAI();
+  activeBroker = null; noRt = false;
+  renderBS(null); renderRT(null); hideAI();
 }
 
 function demo(s) {
   aiDown = false; noRt = false;
   switch(s) {
-    case 'default':  clearAll(); document.getElementById('tipEl').style.display='flex'; document.getElementById('rtTipEl').style.display='flex'; break;
-    case 'tap-zp':   clearAll(); activeBroker='ZP'; renderBS('ZP'); renderRT('ZP',false); showAI(BROKERS[0].ai); break;
-    case 'tap-nl':   clearAll(); activeBroker='NL'; renderBS('NL'); renderRT('NL',false); showAI(BROKERS[1].ai); break;
-    case 'tap-rt':   clearAll(); activeBroker='ZP'; rtPaused=true; renderBS('ZP'); renderRT('ZP',true); showAI(BROKERS[0].ai); break;
+    case 'default':  clearAll(); document.getElementById('tipEl').style.display='flex'; break;
+    case 'tap-zp':   clearAll(); activeBroker='ZP'; renderBS('ZP'); renderRT('ZP'); showAI(BROKERS[0].ai); break;
+    case 'tap-nl':   clearAll(); activeBroker='NL'; renderBS('NL'); renderRT('NL'); showAI(BROKERS[1].ai); break;
     case 'clear':    clearAll(); break;
-    case 'ai-down':  aiDown=true; activeBroker='SQ'; renderBS('SQ'); renderRT('SQ',false); hideAI(); break;
-    case 'no-rt':    noRt=true; activeBroker='XC'; renderBS('XC'); renderRT(null,false); showAI(BROKERS[4].ai); break;
+    case 'ai-down':  aiDown=true; activeBroker='SQ'; renderBS('SQ'); renderRT('SQ'); hideAI(); break;
+    case 'no-rt':    noRt=true; activeBroker='XC'; renderBS('XC'); renderRT(null); showAI(BROKERS[4].ai); break;
   }
 }
 
 document.getElementById('tipX').onclick  = () => document.getElementById('tipEl').style.display = 'none';
-document.getElementById('rtTipX').onclick = () => document.getElementById('rtTipEl').style.display = 'none';
 document.getElementById('aiX').onclick   = clearAll;
 
 // ─── LIVE TICKER ───
@@ -1228,7 +1211,6 @@ function prependRTRow(r) {
 
   const tr = document.createElement('tr');
   tr.className = `rtrow${hl ? ' hl' : ''} rt-new`;
-  tr.onclick = () => tapBroker(r.buyer, 'rt');
   tr.innerHTML = `
     <td>${r.t}</td>
     <td>${priceHtml}</td>
@@ -1242,23 +1224,17 @@ function prependRTRow(r) {
   // trim to MAX_RT_ROWS
   while (tbody.rows.length > MAX_RT_ROWS) tbody.deleteRow(tbody.rows.length - 1);
 
-  // also push into RT array so highlight re-render works
+  // keep RT array in sync for highlight re-renders
   RT.unshift(r);
   if (RT.length > MAX_RT_ROWS) RT.pop();
-
-  // remove flash class after animation
-  setTimeout(() => tr.classList.remove('rt-new'), 600);
 }
 
 // Tick every 800–1800ms
 function scheduleTick() {
   const delay = 800 + Math.random() * 1000;
   setTimeout(() => {
-    if (!rtPaused) {
-      prependRTRow(randomRow());
-      // update timestamp
-      document.getElementById('rtTs').textContent = `Last update ${nowTime()}`;
-    }
+    prependRTRow(randomRow());
+    document.getElementById('rtTs').textContent = `Last update ${nowTime()}`;
     scheduleTick();
   }, delay);
 }
